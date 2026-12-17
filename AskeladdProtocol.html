@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASKELADD PROTOCOL: THE TACTICIAN'S LOG</title>
+  <style>
+    /* ==========================================================================
+       GRITTY DARK NORSE / VINLAND SAGA THEME — ZERO EXTERNAL DEPENDENCIES
+    ========================================================================== */
+    :root {
+      --bg-obsidian: #0b0d10;
+      --bg-surface: #141820;
+      --bg-slate: #1b212c;
+      --bg-inset: #0e1117;
+      --border: #262f3f;
+      --border-strong: #39465d;
+
+      --text-parchment: #ece7dc;
+      --text-muted: #9aa5b4;
+      --text-dim: #667285;
+
+      /* Pillar Accents */
+      --gold: #d4af37;
+      --gold-bright: #e8c75b;
+      --fjord: #38bdf8;
+      --crimson: #e11d48;
+      --crimson-dim: #be123c;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(225, 29, 72, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(56, 189, 248, 0.06) 0%, transparent 46%);
+      color: var(--text-parchment);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 4.5rem;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       STICKY HEADER & NAVIGATION
+    ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 16, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-top {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.72rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.2), rgba(225, 29, 72, 0.2));
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-parchment);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .header-hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.36rem 0.68rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hud-week {
+      color: var(--gold-bright);
+      border-color: rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    .hud-reset {
+      color: var(--text-muted);
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .hud-saved {
+      color: var(--emerald);
+      font-size: 0.68rem;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-saved.show {
+      opacity: 1;
+    }
+
+    .rank-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.34rem 0.72rem;
+      min-width: 195px;
+    }
+
+    .rank-crest {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .rank-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rank-meta-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .xp-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-inset);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--crimson), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.44rem 0.78rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-parchment);
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-slate);
+      border-color: var(--border-strong);
+    }
+
+    .btn-sm {
+      padding: 0.3rem 0.56rem;
+      font-size: 0.64rem;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+      color: #0b0d10;
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-bright);
+    }
+
+    .btn-fjord {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--fjord);
+    }
+
+    .btn-fjord:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: #0e1116;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.15rem;
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 0.68rem 1rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-parchment);
+    }
+
+    .nav-tab.active {
+      color: var(--gold-bright);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & SURFACES
+    ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem 1.15rem 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .rollover-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--text-parchment);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-parchment);
+    }
+
+    .card-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      color: var(--text-parchment);
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--gold);
+    }
+
+    /* ==========================================================================
+       "WHAT IT HELPS WITH" PILLAR BRIEF BANNERS
+    ========================================================================== */
+    .pillar-brief {
+      padding: 0.62rem 0.88rem;
+      background: rgba(11, 13, 16, 0.55);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .pillar-brief strong {
+      color: var(--text-parchment);
+      text-transform: uppercase;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      margin-right: 0.35rem;
+    }
+
+    .codex-brief-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (min-width: 860px) {
+      .codex-brief-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .codex-brief-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+    }
+
+    .codex-brief-title {
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .codex-brief-text {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       DAILY PROTOCOL SECTION
+    ========================================================================== */
+    .daily-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 1.05rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.7rem;
+    }
+
+    /* ==========================================================================
+       DAY STRIP & TOOLBAR
+    ========================================================================== */
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .day-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .day-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.35rem;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .day-btn:hover {
+      background: var(--bg-slate);
+      border-color: var(--border-strong);
+    }
+
+    .day-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.32);
+    }
+
+    .day-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+    }
+
+    .day-name {
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .today-badge {
+      padding: 0.08rem 0.32rem;
+      border-radius: 4px;
+      background: rgba(225, 29, 72, 0.25);
+      border: 1px solid var(--crimson);
+      color: #fda4af;
+      font-size: 0.55rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .daily-badge {
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-bright);
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .day-count {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .day-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.05rem;
+      margin-bottom: 1.1rem;
+    }
+
+    /* ==========================================================================
+       3 PILLAR COLUMNS & TASK CARDS
+    ========================================================================== */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.05rem;
+    }
+
+    @media (min-width: 980px) {
+      .pillars-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .pillar-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .pillar-head {
+      padding: 0.82rem 1rem;
+      background: var(--bg-inset);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .pillar-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .pillar-bar {
+      width: 4px;
+      height: 24px;
+      border-radius: 4px;
+    }
+
+    .pillar-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .pillar-meta {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pillar-body {
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .task-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.76rem 0.84rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.68rem;
+      transition: all 0.16s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .task-card.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #0b0d10;
+      transition: all 0.15s ease;
+    }
+
+    .task-card.done .check-btn {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-parchment);
+      line-height: 1.3;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-notes {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+      line-height: 1.4;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.34rem;
+      margin-top: 0.45rem;
+    }
+
+    .tag {
+      padding: 0.12rem 0.42rem;
+      border-radius: 4px;
+      font-size: 0.59rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+
+    .tag-xp {
+      color: var(--gold-bright);
+      border-color: rgba(212, 175, 55, 0.45);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .tag-strategy { color: var(--gold-bright); border-color: rgba(212, 175, 55, 0.45); background: rgba(212, 175, 55, 0.12); }
+    .tag-conditioning { color: var(--fjord); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.12); }
+    .tag-fight { color: #fda4af; border-color: rgba(225, 29, 72, 0.5); background: rgba(225, 29, 72, 0.14); }
+
+    .btn-del {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      color: var(--text-dim);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-del:hover {
+      background: rgba(225, 29, 72, 0.25);
+      color: #fecdd3;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 1.4rem 0.9rem;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    /* ==========================================================================
+       PENTAGON & HISTORY TAB
+    ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text-parchment);
+      line-height: 1.15;
+    }
+
+    .kpi-label {
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .pentagon-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (min-width: 920px) {
+      .pentagon-layout {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    .radar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.78rem;
+    }
+
+    .tier-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.88rem;
+    }
+
+    .tier-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 0.42rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 0.48rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .tier-nodes {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+    }
+
+    .tier-node {
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      border-radius: 5px;
+      padding: 0.3rem 0.2rem;
+      text-align: center;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .tier-node.unlocked {
+      color: #0b0d10;
+      border-color: transparent;
+    }
+
+    .rank-ladder {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .rank-step {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .rank-step.reached {
+      border-color: rgba(212, 175, 55, 0.55);
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .rank-step.current {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 1px rgba(232, 199, 91, 0.35);
+    }
+
+    .history-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .history-card {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+    }
+
+    /* ==========================================================================
+       CODEX & CUSTOM CREATOR
+    ========================================================================== */
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-pill {
+      padding: 0.38rem 0.75rem;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-parchment);
+    }
+
+    .filter-pill.active {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+      color: #0b0d10;
+    }
+
+    .codex-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .codex-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .codex-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.42rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+
+    @media (min-width: 760px) {
+      .custom-grid {
+        grid-template-columns: 1.5fr 1fr 1fr 0.65fr 0.9fr;
+      }
+    }
+
+    /* ==========================================================================
+       MODAL & TOAST
+    ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 86vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      padding: 0.9rem 1.15rem;
+      background: var(--bg-inset);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 1.05rem 1.15rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-item {
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      z-index: 95;
+      background: var(--bg-slate);
+      border: 1px solid var(--gold);
+      color: var(--text-parchment);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .rank-widget {
+        min-width: 165px;
+      }
+      .header-top {
+        padding: 0.65rem 0.85rem;
+      }
+      .container {
+        padding: 1rem 0.85rem 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY HEADER & 3-TAB NAVIGATION (NO MANUAL START NEW WEEK BUTTON)
+  ======================================================================== -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15 8L22 6L19 14H5L2 6L9 8L12 2Z" />
+            <line x1="5" y1="18" x2="19" y2="18" />
+            <line x1="12" y1="14" x2="12" y2="22" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">ASKELADD PROTOCOL</div>
+          <div class="brand-sub">The Tactician's Log</div>
+        </div>
+      </div>
+
+      <div class="header-hud">
+        <span class="hud-pill hud-week" id="hudWeek">WEEK 1</span>
+
+        <div class="rank-widget">
+          <div class="rank-crest" id="hudLevel">1</div>
+          <div class="rank-meta">
+            <div class="rank-meta-top">
+              <span id="hudRankName" style="color: var(--gold-bright);">SELLSWORD</span>
+              <span id="hudXpText" style="color: var(--text-muted);">0 XP</span>
+            </div>
+            <div class="xp-track">
+              <div class="xp-fill" id="hudXpBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <span class="hud-pill hud-reset" id="hudNextReset" title="Weekly checkmarks auto-archive and reset every Sunday at 6:30 AM local time">Auto-Resets Sun 6:30 AM</span>
+        <span class="hud-saved" id="hudSaved">Saved ✓</span>
+      </div>
+    </div>
+
+    <nav class="nav-bar" aria-label="Primary">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="log" type="button">Today / Weekly Log</button>
+        <button class="nav-tab" data-tab="pentagon" type="button">Pentagon &amp; History</button>
+        <button class="nav-tab" data-tab="codex" type="button">Drill Codex</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTENT
+  ======================================================================== -->
+  <main class="container">
+    <!-- Dismissible Automatic Sunday 6:30 AM Rollover Banner -->
+    <div class="rollover-banner hidden" id="rolloverBanner">
+      <span id="rolloverText">New week started automatically!</span>
+      <button class="btn btn-sm" id="btnDismissBanner" type="button">Dismiss</button>
+    </div>
+
+    <!-- TAB 1: TODAY / WEEKLY LOG -->
+    <section id="tab-log">
+      <!-- Permanent Daily Protocol Section -->
+      <div class="daily-panel">
+        <div class="card-header" style="margin-bottom:0.75rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <h2 class="card-title" style="color:var(--gold-bright);">Daily Protocol</h2>
+              <span class="daily-badge">Resets Daily at Midnight</span>
+            </div>
+            <p class="card-sub" id="dailySummary">Habits &amp; drills you run every single day across any pillar. Checkmarks reset at midnight without losing XP.</p>
+          </div>
+          <button class="btn btn-gold btn-sm" id="btnAddDailyModal" type="button">+ Add Daily</button>
+        </div>
+        <div class="daily-grid" id="dailyGrid"></div>
+      </div>
+
+      <!-- Mon-Sun Day Strip -->
+      <div class="day-strip" id="dayStrip"></div>
+
+      <div class="toolbar">
+        <div>
+          <div class="card-title" id="logDayHeading">TODAY'S PROTOCOL</div>
+          <div class="card-sub">Check off drills to immediately earn XP for your Level, Rank, and Pentagon Skill Tree. Weeks auto-archive every <strong>Sunday at 6:30 AM</strong>.</div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+          <button class="btn btn-sm" id="btnJumpCodex" type="button">+ Add from Codex</button>
+          <button class="btn btn-sm" id="btnUncheckDay" type="button">Uncheck Day</button>
+        </div>
+      </div>
+
+      <div class="pillars-grid" id="pillarsGrid"></div>
+    </section>
+
+    <!-- TAB 2: PENTAGON & HISTORY -->
+    <section id="tab-pentagon" class="hidden">
+      <div class="kpi-grid" id="profileKpis"></div>
+
+      <div class="pentagon-layout">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Pentagon Skill Tree</h2>
+              <p class="card-sub">5-axis tactical profile leveled by completing Daily &amp; Weekly drills.</p>
+            </div>
+          </div>
+          <div class="radar-wrap" id="pentagonRadar"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Attribute Tiers &amp; Progress Bars</h2>
+              <p class="card-sub">Each tier unlocks every 100 XP (Tier V at 400+ XP).</p>
+            </div>
+          </div>
+          <div class="tier-list" id="tierList"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.15rem;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Rank Progression Ladder</h2>
+            <p class="card-sub">Rise from Sellsword to True Tactician through consistent execution.</p>
+          </div>
+        </div>
+        <div class="rank-ladder" id="rankLadder"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Archived Week History</h2>
+            <p class="card-sub">Populated automatically every Sunday at 6:30 AM local time.</p>
+          </div>
+        </div>
+        <div id="historyCardsWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DRILL CODEX -->
+    <section id="tab-codex" class="hidden">
+      <!-- "What It Helps With" Pillar Overview Cards -->
+      <div class="codex-brief-grid" id="codexBriefGrid"></div>
+
+      <!-- Custom Task Creator -->
+      <div class="card" style="margin-bottom:1.15rem;">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Custom Task Creator</h2>
+            <p class="card-sub">Create your own drill and send it straight to Daily Protocol, Today, or any day of the week.</p>
+          </div>
+        </div>
+        <form id="customTaskForm">
+          <div class="custom-grid">
+            <div>
+              <label class="field-label" for="ctTitle">Drill Name</label>
+              <input class="input" id="ctTitle" type="text" required placeholder="e.g., 15-Min Endgame Tactics" />
+            </div>
+            <div>
+              <label class="field-label" for="ctPillar">Pillar</label>
+              <select class="select" id="ctPillar">
+                <option value="strategy">Strategy / IQ</option>
+                <option value="conditioning">Conditioning</option>
+                <option value="fight">Fight Drills / Battle IQ</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ctStat">Primary Axis</label>
+              <select class="select" id="ctStat">
+                <option value="strategy">Strategy</option>
+                <option value="battleIQ">Battle IQ</option>
+                <option value="deception">Deception</option>
+                <option value="conditioning">Conditioning</option>
+                <option value="adaptability">Adaptability</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="ctXp">XP</label>
+              <input class="input" id="ctXp" type="number" min="5" max="150" value="30" required />
+            </div>
+            <div>
+              <label class="field-label" for="ctDest">Add To</label>
+              <select class="select" id="ctDest">
+                <option value="DAILY">Daily Protocol</option>
+                <option value="TODAY">Today</option>
+                <option value="Mon">Monday</option>
+                <option value="Tue">Tuesday</option>
+                <option value="Wed">Wednesday</option>
+                <option value="Thu">Thursday</option>
+                <option value="Fri">Friday</option>
+                <option value="Sat">Saturday</option>
+                <option value="Sun">Sunday</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:0.7rem; display:flex; flex-wrap:wrap; gap:0.7rem; align-items:flex-end;">
+            <div style="flex:1; min-width:220px;">
+              <label class="field-label" for="ctDesc">Description / Cue</label>
+              <input class="input" id="ctDesc" type="text" placeholder="Optional notes, duration, or tactical cue..." />
+            </div>
+            <button class="btn btn-gold" type="submit">+ Create &amp; Add</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search & Pillar Filter Buttons -->
+      <div class="card" style="margin-bottom:1.1rem;">
+        <div class="card-header" style="margin-bottom:0.7rem;">
+          <div>
+            <h2 class="card-title">Askeladd Drill Codex</h2>
+            <p class="card-sub" id="codexCount">75+ built-in drills including Defense, Head Movement, and People-Reading IQ.</p>
+          </div>
+          <div class="filter-pills" id="codexFilterPills">
+            <button class="filter-pill active" data-filter="all" type="button">All</button>
+            <button class="filter-pill" data-filter="strategy" type="button">Strategy / IQ</button>
+            <button class="filter-pill" data-filter="conditioning" type="button">Conditioning</button>
+            <button class="filter-pill" data-filter="fight" type="button">Fight Drills</button>
+          </div>
+        </div>
+        <input class="input" id="codexSearch" type="text" placeholder="Search drills by name, cue, or attribute (e.g., slip, Philly shell, blink, baseline, chess, sprint)..." />
+      </div>
+
+      <div class="codex-grid" id="codexGrid"></div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODAL: ADD DRILL TO DAILY PROTOCOL
+  ======================================================================== -->
+  <div class="modal-backdrop" id="dailyModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div class="card-title">Add to Daily Protocol</div>
+          <div class="card-sub">Choose any Strategy, Conditioning, or Fight Drill to run every day.</div>
+        </div>
+        <button class="btn btn-sm" id="btnCloseDailyModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <input class="input" id="dailyModalSearch" type="text" placeholder="Search any drill..." style="margin-bottom:0.65rem;" />
+        <div class="filter-pills" id="dailyModalFilters" style="margin-bottom:0.85rem;">
+          <button class="filter-pill active" data-dfilter="all" type="button">All Pillars</button>
+          <button class="filter-pill" data-dfilter="strategy" type="button">Strategy / IQ</button>
+          <button class="filter-pill" data-dfilter="conditioning" type="button">Conditioning</button>
+          <button class="filter-pill" data-dfilter="fight" type="button">Fight Drills</button>
+        </div>
+        <div id="dailyModalList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT ENGINE (SAFE TRY/CATCH LOCALSTORAGE)
+  ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'askeladd_protocol_v3';
+      var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      var DAY_FULL = {
+        Mon: 'MONDAY', Tue: 'TUESDAY', Wed: 'WEDNESDAY',
+        Thu: 'THURSDAY', Fri: 'FRIDAY', Sat: 'SATURDAY', Sun: 'SUNDAY'
+      };
+
+      var PILLARS = [
+        {
+          key: 'strategy',
+          label: 'Strategy / IQ',
+          color: '#d4af37',
+          tagClass: 'tag-strategy',
+          helpsWith: 'Develops foresight, reading people, composure under pressure, deception, leverage, and calm multi-step decision-making.'
+        },
+        {
+          key: 'conditioning',
+          label: 'Conditioning',
+          color: '#38bdf8',
+          tagClass: 'tag-conditioning',
+          helpsWith: 'Develops aerobic base, anaerobic recovery, footwork durability, breath control, and sharp late-round mental clarity.'
+        },
+        {
+          key: 'fight',
+          label: 'Fight Drills / Battle IQ',
+          color: '#e11d48',
+          tagClass: 'tag-fight',
+          helpsWith: 'Develops timing, distance control, defensive instincts, head movement, off-center angles, feints, and counter-punching.'
+        }
+      ];
+
+      var STATS = [
+        { key: 'strategy', label: 'Strategy', color: '#d4af37' },
+        { key: 'battleIQ', label: 'Battle IQ', color: '#e11d48' },
+        { key: 'deception', label: 'Deception', color: '#f59e0b' },
+        { key: 'conditioning', label: 'Conditioning', color: '#38bdf8' },
+        { key: 'adaptability', label: 'Adaptability', color: '#10b981' }
+      ];
+
+      var RANKS = [
+        { name: 'Sellsword', minLevel: 1 },
+        { name: 'Outrider', minLevel: 4 },
+        { name: 'Band Captain', minLevel: 8 },
+        { name: 'Kingmaker', minLevel: 13 },
+        { name: 'True Tactician', minLevel: 20 }
+      ];
+
+      // 75 Built-in Drills (Strategy/IQ + People Reading, Conditioning, Fight Drills + Defense & Head Movement)
+      var BUILTIN_CODEX = [
+        // STRATEGY / IQ & PEOPLE-READING (27)
+        { id: 'st-01', title: 'Chess Tactical Puzzles (20 min)', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 30, desc: 'Calculate forcing moves, forks, pins, and positional sacrifices.' },
+        { id: 'st-02', title: '2 Rapid Chess Games + Review', pillar: 'strategy', stat: 'strategy', secondary: 'deception', xp: 35, desc: 'Identify the exact turning point where control shifted.' },
+        { id: 'st-03', title: 'Read Strategy / History (25 min)', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 30, desc: 'Sun Tzu, Machiavelli, Roman or Norse campaigns.' },
+        { id: 'st-04', title: 'Cold Reading Observation Notes', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 25, desc: 'Log tone shifts, pauses, and hidden motives in one conversation.' },
+        { id: 'st-05', title: 'Scenario Planning (Plan A/B/Exit)', pillar: 'strategy', stat: 'adaptability', secondary: 'strategy', xp: 30, desc: 'Script 3 contingencies before an important meeting or day.' },
+        { id: 'st-06', title: 'Fight Tape Tactical Breakdown', pillar: 'strategy', stat: 'battleIQ', secondary: 'strategy', xp: 35, desc: 'Study how a fighter baits reactions, feints, and breaks rhythm.' },
+        { id: 'st-07', title: 'Posture & Stillness Check', pillar: 'strategy', stat: 'deception', secondary: 'adaptability', xp: 20, desc: 'Keep shoulders loose, breathing low, and expression unreadable.' },
+        { id: 'st-08', title: 'Stoic Composure Journal', pillar: 'strategy', stat: 'adaptability', secondary: 'strategy', xp: 25, desc: 'Record what tested your calm and the smarter long-term play.' },
+        { id: 'st-09', title: 'Negotiation Leverage Rehearsal', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 30, desc: 'Identify incentives, silence pauses, and clean walk-away points.' },
+        { id: 'st-10', title: 'Mental Math Speed Drills (10 min)', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 20, desc: 'Sharpen fast calculation under a ticking clock.' },
+        { id: 'st-11', title: 'Memory Palace Recall Exercise', pillar: 'strategy', stat: 'strategy', secondary: 'deception', xp: 25, desc: 'Memorize 12 items using vivid spatial anchors.' },
+        { id: 'st-12', title: 'Room & Terrain Scanning (15 min)', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 25, desc: 'Note exits, angles, blind spots, and natural chokepoints.' },
+        { id: 'st-13', title: 'Poker / Bluffing Probability Study', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 30, desc: 'Think in ranges, risk/reward, and controlled bluffs.' },
+        { id: 'st-14', title: 'Negotiation Silence Drill', pillar: 'strategy', stat: 'deception', secondary: 'adaptability', xp: 25, desc: 'Hold 3–4 seconds of calm silence after a question so others reveal more.' },
+        { id: 'st-15', title: 'Historical Battle Case Study', pillar: 'strategy', stat: 'strategy', secondary: 'battleIQ', xp: 35, desc: 'Analyze how a smaller force used terrain, timing, or guile to win.' },
+        { id: 'st-16', title: 'Decision Tree Diagramming', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 25, desc: 'Map second- and third-order consequences of a tough choice.' },
+        { id: 'st-17', title: 'Box Breathing Under Load (3 min)', pillar: 'strategy', stat: 'adaptability', secondary: 'conditioning', xp: 20, desc: '4-4-4-4 nasal breathing to reset composure and drop heart rate.' },
+        { id: 'st-18', title: 'Weekly Tactical Debrief', pillar: 'strategy', stat: 'strategy', secondary: 'adaptability', xp: 30, desc: 'Score what worked, what failed, and one adjustment for next week.' },
+        { id: 'st-19', title: 'Baseline vs. Spike Observation', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 30, desc: 'Notice someone\'s normal demeanor first, then spot sudden spikes when topics shift.' },
+        { id: 'st-20', title: 'Micro-Expression & Blink-Rate Tracking', pillar: 'strategy', stat: 'deception', secondary: 'adaptability', xp: 30, desc: 'Watch brief brow flashes, lip compression, and blink-rate surges under stress.' },
+        { id: 'st-21', title: 'Shoulder & Foot Orientation Reads', pillar: 'strategy', stat: 'strategy', secondary: 'deception', xp: 25, desc: 'Read true interest or exit intent from where feet and torso angle, not just words.' },
+        { id: 'st-22', title: 'Vocal Cadence & Hesitation Mapping', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 25, desc: 'Catch rushed phrasing, filler spikes, pitch rises, and unprompted qualifiers.' },
+        { id: 'st-23', title: 'Ego-Hook Baiting (Mental Study)', pillar: 'strategy', stat: 'deception', secondary: 'adaptability', xp: 30, desc: 'Identify what triggers someone\'s pride or defensiveness so you stay immune and aware.' },
+        { id: 'st-24', title: 'Cold-Read Hypothesis Testing', pillar: 'strategy', stat: 'strategy', secondary: 'deception', xp: 30, desc: 'Form a quiet hypothesis about someone\'s priority, then test it with an open question.' },
+        { id: 'st-25', title: 'Crowd Threat-Scanning Drill', pillar: 'strategy', stat: 'battleIQ', secondary: 'adaptability', xp: 25, desc: 'In public, classify relaxed vs. tense body language using calm peripheral vision.' },
+        { id: 'st-26', title: 'Deception Tell-Spotting Log', pillar: 'strategy', stat: 'deception', secondary: 'strategy', xp: 30, desc: 'Study one clip of an interview or debate; flag clusters of discomfort tells.' },
+        { id: 'st-27', title: 'Active Listening & Mirroring Drill', pillar: 'strategy', stat: 'deception', secondary: 'adaptability', xp: 20, desc: 'Repeat the last 2–3 key words softly to draw out deeper honesty without pressure.' },
+
+        // CONDITIONING (18)
+        { id: 'co-01', title: '60m Max-Velocity Sprints (6–8x)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 40, desc: 'Full rest between bursts; explosive first step and upright speed.' },
+        { id: 'co-02', title: 'Easy 30-Minute Aerobic Jog', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 30, desc: 'Steady conversational pace with nasal breathing.' },
+        { id: 'co-03', title: 'Jump Rope Conditioning (4×3 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 30, desc: 'Stay light on the balls of your feet; vary tempo every 30 seconds.' },
+        { id: 'co-04', title: 'Shadowboxing Cardio (5×3 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 35, desc: 'Crisp breathing with constant feints, slips, and angled pivots.' },
+        { id: 'co-05', title: '400m Threshold Repeats (4–6x)', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 40, desc: 'Stay composed when lungs burn; 90s walk recovery.' },
+        { id: 'co-06', title: 'Hill Sprints (8×15s)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 40, desc: 'Low-angle uphill burst; walk down fully before the next rep.' },
+        { id: 'co-07', title: '200m Speed-Endurance Repeats', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 35, desc: 'Fast relaxed stride without tensing your jaw or shoulders.' },
+        { id: 'co-08', title: 'Agility Ladder Footwork (15 min)', pillar: 'conditioning', stat: 'adaptability', secondary: 'conditioning', xp: 25, desc: 'Rapid lateral cuts, in-and-outs, and balanced stops.' },
+        { id: 'co-09', title: 'Brisk Ruck / March (40 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'strategy', xp: 35, desc: 'Endurance march while keeping soft peripheral awareness.' },
+        { id: 'co-10', title: '5km Steady Endurance Run', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 40, desc: 'Even splits and calm rhythmic breathing.' },
+        { id: 'co-11', title: 'Stair Sprint Flights (8 rounds)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 35, desc: 'Sharp drive up, controlled balanced descent.' },
+        { id: 'co-12', title: 'Interval Row / Bike (10×1 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 35, desc: '1 min hard effort, 1 min easy active recovery.' },
+        { id: 'co-13', title: 'Burpee-to-Sprawl Rounds (5×1 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 35, desc: 'Fast ground-to-feet scramble composure under fatigue.' },
+        { id: 'co-14', title: '30m Acceleration Starts (10x)', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 35, desc: 'Explode from a relaxed stance with zero telegraph.' },
+        { id: 'co-15', title: 'Mobility & Hip Flow (20 min)', pillar: 'conditioning', stat: 'adaptability', secondary: 'conditioning', xp: 20, desc: 'Fluid ankles, hips, and thoracic spine for sharp footwork.' },
+        { id: 'co-16', title: 'Bear Crawl Low-Center Drill', pillar: 'conditioning', stat: 'conditioning', secondary: 'battleIQ', xp: 25, desc: 'Quiet movement with low hips and braced trunk control.' },
+        { id: 'co-17', title: 'Active Recovery Walk (30 min)', pillar: 'conditioning', stat: 'adaptability', secondary: 'strategy', xp: 20, desc: 'Clear your mind and mentally review your upcoming week.' },
+        { id: 'co-18', title: 'Nasal-Only Recovery Jog (20 min)', pillar: 'conditioning', stat: 'conditioning', secondary: 'adaptability', xp: 25, desc: 'Train calm cardio efficiency under mild air hunger.' },
+
+        // FIGHT DRILLS / BATTLE IQ — DEFENSE & HEAD MOVEMENT EXPANDED (30)
+        { id: 'fi-01', title: 'Slip Line Shadowboxing (4×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 35, desc: 'Visualize a rope or line; slip left/right off the centerline and return balanced.' },
+        { id: 'fi-02', title: 'Pull-Counter Drills (3×3 min)', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 35, desc: 'Lean back just enough to make the jab miss by inches, then fire a sharp straight back.' },
+        { id: 'fi-03', title: 'Bob-and-Weave Under Tape (3×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'conditioning', xp: 35, desc: 'Roll smoothly in a U-shape under an imaginary or strung hook line with hands high.' },
+        { id: 'fi-04', title: 'Philly Shell Shoulder Roll (3×3 min)', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 35, desc: 'Tuck chin behind lead shoulder, roll straight shots off the shoulder, parry jabs with rear hand.' },
+        { id: 'fi-05', title: 'High-Guard Deflection (3×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 30, desc: 'Stay compact inside a tight shell, absorb on forearms/elbows, and angle out immediately.' },
+        { id: 'fi-06', title: 'Pivot-Out Angles (4×2 min)', pillar: 'fight', stat: 'adaptability', secondary: 'battleIQ', xp: 30, desc: 'End every combo or slip by pivoting 45–90° off the attacking line.' },
+        { id: 'fi-07', title: 'Check-Hook Spacing Drill (3×3 min)', pillar: 'fight', stat: 'strategy', secondary: 'battleIQ', xp: 35, desc: 'Step back on the lead foot and pivot out while snapping a timing check hook.' },
+        { id: 'fi-08', title: 'Parry-and-Return Combos (4×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 35, desc: 'Deflect the incoming jab across with the rear hand and fire your counter instantly.' },
+        { id: 'fi-09', title: 'Feint-to-Slip Reactions (3×3 min)', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 35, desc: 'Throw a sharp shoulder/hand feint to draw a counter, then slip immediately to the outside.' },
+        { id: 'fi-10', title: 'Wall-Drill Head Movement (3×2 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 30, desc: 'Stand near a wall to eliminate backward retreat; rely purely on slips, rolls, and side exits.' },
+        { id: 'fi-11', title: 'Rear-Hand Catch & Shoot (3×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'strategy', xp: 30, desc: 'Catch the jab cleanly on your rear palm, keep eyes forward, and return a crisp counter.' },
+        { id: 'fi-12', title: 'Level-Change Feints (3×3 min)', pillar: 'fight', stat: 'deception', secondary: 'adaptability', xp: 30, desc: 'Drop knees and eyes to sell a low shot, then rise cleanly into a high attack or angle.' },
+        { id: 'fi-13', title: 'Feint-to-Counter Timing (4×3 min)', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 35, desc: 'Sell a false opening, wait for the bite, and punish the reaction.' },
+        { id: 'fi-14', title: 'Distance & Reach Awareness', pillar: 'fight', stat: 'battleIQ', secondary: 'strategy', xp: 30, desc: 'Hover just outside danger range, fade half a step, then dart back in.' },
+        { id: 'fi-15', title: 'Broken-Rhythm Shadowboxing', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 35, desc: 'Move slow and loose, then explode on an unpredictable off-beat.' },
+        { id: 'fi-16', title: 'Half-Step Fade & Lunge Counter', pillar: 'fight', stat: 'deception', secondary: 'battleIQ', xp: 30, desc: 'Pull out by inches with a calm face and snap back inside.' },
+        { id: 'fi-17', title: 'Heavy Bag Counter Rounds (5 rds)', pillar: 'fight', stat: 'battleIQ', secondary: 'conditioning', xp: 35, desc: 'Execute a slip, roll, or parry before every counter burst.' },
+        { id: 'fi-18', title: 'Eye-Feint & Misdirection Drill', pillar: 'fight', stat: 'deception', secondary: 'adaptability', xp: 25, desc: 'Look low, strike high; break the opponent\'s visual lock.' },
+        { id: 'fi-19', title: 'Stick / Guard & Bind Awareness', pillar: 'fight', stat: 'battleIQ', secondary: 'strategy', xp: 35, desc: 'Clean diagonal weapon/guard lines with disciplined recovery.' },
+        { id: 'fi-20', title: 'Close-Range Frame & Exit Drill', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 30, desc: 'Protect jaw, frame chest/bicep, and angle out of the clinch safely.' },
+        { id: 'fi-21', title: 'Corner Escape & Ring-Generalship', pillar: 'fight', stat: 'strategy', secondary: 'battleIQ', xp: 30, desc: 'Pivot out of imaginary corner traps before contact closes in.' },
+        { id: 'fi-22', title: 'Reaction Tennis Ball Catch (10 min)', pillar: 'fight', stat: 'adaptability', secondary: 'battleIQ', xp: 25, desc: 'Sharpen hand-eye reflexes while keeping jaw and hands relaxed.' },
+        { id: 'fi-23', title: 'Defensive Shell & Chest Reading', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 25, desc: 'Stay calm behind your guard watching the center torso, not the hands.' },
+        { id: 'fi-24', title: 'Mirror Footwork Visualization', pillar: 'fight', stat: 'adaptability', secondary: 'deception', xp: 30, desc: 'Match and break an imaginary opponent\'s rhythm and spacing.' },
+        { id: 'fi-25', title: 'Single-Shot Zero-Telegraph (50x)', pillar: 'fight', stat: 'battleIQ', secondary: 'strategy', xp: 25, desc: 'Snap straight from relaxed posture to target without winding up.' },
+        { id: 'fi-26', title: 'Stance-Switch Deception Drill', pillar: 'fight', stat: 'deception', secondary: 'adaptability', xp: 30, desc: 'Shift fluidly between orthodox and southpaw while keeping balance.' },
+        { id: 'fi-27', title: 'Silent Footwork Flow (10 min)', pillar: 'fight', stat: 'adaptability', secondary: 'deception', xp: 25, desc: 'Glide across the floor without stomping; centered weight.' },
+        { id: 'fi-28', title: 'Double-Slip Exit Drill (3×2 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'adaptability', xp: 30, desc: 'Slip left, slip right, then pivot out to the blind side.' },
+        { id: 'fi-29', title: 'Dip-to-Body-Counter Drill (3×3 min)', pillar: 'fight', stat: 'battleIQ', secondary: 'deception', xp: 30, desc: 'Dip outside the lead jab and shoot a crisp counter to the body.' },
+        { id: 'fi-30', title: 'L-Step Angle Escape (3×2 min)', pillar: 'fight', stat: 'adaptability', secondary: 'strategy', xp: 25, desc: 'Step back on the rear foot and slide laterally off pressure in an L-shape.' }
+      ];
+
+      var DEFAULT_DAILY_IDS = ['st-17', 'st-07', 'st-19'];
+      var DEFAULT_WEEK_SCHEDULE = {
+        Mon: ['st-01', 'st-20', 'co-01', 'fi-01', 'fi-08'],
+        Tue: ['st-04', 'st-21', 'co-03', 'fi-02', 'fi-06'],
+        Wed: ['st-05', 'st-22', 'co-05', 'fi-03', 'fi-09'],
+        Thu: ['st-02', 'st-14', 'co-02', 'fi-04', 'fi-10'],
+        Fri: ['st-08', 'st-23', 'co-04', 'fi-05', 'fi-07'],
+        Sat: ['st-13', 'st-25', 'co-09', 'fi-11', 'fi-12'],
+        Sun: ['st-18', 'st-26', 'co-17', 'fi-27']
+      };
+
+      // Date helpers
+      function getTodayDateKey() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function getTodayDayKey() {
+        var d = new Date().getDay(); // 0=Sun..6=Sat
+        return DAYS[d === 0 ? 6 : d - 1];
+      }
+
+      /**
+       * Computes the most recent Sunday at 06:30:00 AM local time.
+       * Used as the exact weekly rollover boundary.
+       */
+      function getMostRecentSunday630Key(nowObj) {
+        var d = new Date(nowObj.getTime());
+        var day = d.getDay(); // 0 = Sunday
+        var target = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 30, 0, 0);
+
+        if (day === 0 && d < target) {
+          // It is Sunday BEFORE 6:30 AM -> previous Sunday 6:30 AM is still active
+          target.setDate(target.getDate() - 7);
+        } else if (day > 0) {
+          target.setDate(target.getDate() - day);
+        }
+
+        var y = target.getFullYear();
+        var m = String(target.getMonth() + 1).padStart(2, '0');
+        var dt = String(target.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + dt + '@06:30';
+      }
+
+      var NOW = new Date();
+      var TODAY_DATE = getTodayDateKey();
+      var TODAY_KEY = getTodayDayKey();
+      var CURRENT_RESET_BOUNDARY = getMostRecentSunday630Key(NOW);
+
+      function makeTask(drill) {
+        return {
+          uid: 't-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+          id: drill.id,
+          title: drill.title,
+          pillar: drill.pillar,
+          stat: drill.stat,
+          secondary: drill.secondary || null,
+          xp: drill.xp,
+          desc: drill.desc || '',
+          done: false
+        };
+      }
+
+      function createDefaultState() {
+        var schedule = {};
+        DAYS.forEach(function (day) {
+          schedule[day] = (DEFAULT_WEEK_SCHEDULE[day] || []).map(function (id) {
+            var found = BUILTIN_CODEX.find(function (c) { return c.id === id; });
+            return found ? makeTask(found) : null;
+          }).filter(Boolean);
+        });
+
+        var dailyTasks = DEFAULT_DAILY_IDS.map(function (id) {
+          var found = BUILTIN_CODEX.find(function (c) { return c.id === id; });
+          return found ? makeTask(found) : null;
+        }).filter(Boolean);
+
+        return {
+          currentWeek: 1,
+          lastResetBoundary: CURRENT_RESET_BOUNDARY,
+          weekStartDate: TODAY_DATE,
+          lastDailyDate: TODAY_DATE,
+          activeTab: 'log',
+          selectedDay: TODAY_KEY,
+          totalXp: 0,
+          totalTasksEver: 0,
+          statXp: {
+            strategy: 0,
+            battleIQ: 0,
+            deception: 0,
+            conditioning: 0,
+            adaptability: 0
+          },
+          customDrills: [],
+          dailyTasks: dailyTasks,
+          schedule: schedule,
+          weekHistory: []
+        };
+      }
+
+      var autoBannerMessage = '';
+
+      function archiveWeekIntoState(s) {
+        var tasksDone = 0;
+        var xpEarned = 0;
+        DAYS.forEach(function (d) {
+          (s.schedule[d] || []).forEach(function (t) {
+            if (t.done) {
+              tasksDone += 1;
+              xpEarned += t.xp;
+            }
+          });
+        });
+
+        s.weekHistory.push({
+          week: s.currentWeek,
+          boundary: s.lastResetBoundary,
+          startDate: s.weekStartDate,
+          endDate: TODAY_DATE,
+          tasksDone: tasksDone,
+          xpEarned: xpEarned
+        });
+
+        s.currentWeek += 1;
+        s.lastResetBoundary = CURRENT_RESET_BOUNDARY;
+        s.weekStartDate = TODAY_DATE;
+
+        DAYS.forEach(function (d) {
+          (s.schedule[d] || []).forEach(function (t) {
+            t.done = false;
+          });
+        });
+      }
+
+      function loadState() {
+        var def = createDefaultState();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          var parsed = JSON.parse(raw);
+          var s = {
+            currentWeek: typeof parsed.currentWeek === 'number' ? parsed.currentWeek : 1,
+            lastResetBoundary: parsed.lastResetBoundary || CURRENT_RESET_BOUNDARY,
+            weekStartDate: parsed.weekStartDate || TODAY_DATE,
+            lastDailyDate: parsed.lastDailyDate || TODAY_DATE,
+            activeTab: 'log',
+            selectedDay: TODAY_KEY, // Always auto-open to today
+            totalXp: typeof parsed.totalXp === 'number' ? parsed.totalXp : 0,
+            totalTasksEver: typeof parsed.totalTasksEver === 'number' ? parsed.totalTasksEver : 0,
+            statXp: Object.assign({}, def.statXp, parsed.statXp || {}),
+            customDrills: Array.isArray(parsed.customDrills) ? parsed.customDrills : [],
+            dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : def.dailyTasks,
+            schedule: parsed.schedule && typeof parsed.schedule === 'object' ? parsed.schedule : def.schedule,
+            weekHistory: Array.isArray(parsed.weekHistory) ? parsed.weekHistory : []
+          };
+
+          // Daily Protocol midnight reset
+          if (s.lastDailyDate !== TODAY_DATE) {
+            s.dailyTasks.forEach(function (t) { t.done = false; });
+            s.lastDailyDate = TODAY_DATE;
+          }
+
+          // Automatic Sunday 6:30 AM week rollover
+          if (s.lastResetBoundary !== CURRENT_RESET_BOUNDARY) {
+            var oldWeek = s.currentWeek;
+            archiveWeekIntoState(s);
+            autoBannerMessage = 'Sunday 6:30 AM rollover complete: Week ' + oldWeek + ' archived into History. Welcome to WEEK ' + s.currentWeek + '!';
+          }
+
+          return s;
+        } catch (err) {
+          return def;
+        }
+      }
+
+      var state = loadState();
+      var codexFilter = 'all';
+      var dailyModalFilter = 'all';
+      var saveTimer = null;
+      var toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          var savedEl = document.getElementById('hudSaved');
+          if (savedEl) {
+            savedEl.classList.add('show');
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(function () {
+              savedEl.classList.remove('show');
+            }, 1300);
+          }
+        } catch (err) {
+          // Ignore quota errors safely
+        }
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2400);
+      }
+
+      function getLevelInfo(totalXp) {
+        var xpPerLevel = 150;
+        var level = Math.floor(Math.max(0, totalXp) / xpPerLevel) + 1;
+        var levelXp = Math.max(0, totalXp) % xpPerLevel;
+        var pct = Math.round((levelXp / xpPerLevel) * 100);
+        var rankName = RANKS[0].name;
+        for (var i = 0; i < RANKS.length; i++) {
+          if (level >= RANKS[i].minLevel) rankName = RANKS[i].name;
+        }
+        return { level: level, levelXp: levelXp, pct: pct, rankName: rankName };
+      }
+
+      function getStatTierInfo(xp) {
+        var safeXp = Math.max(0, xp || 0);
+        var maxXp = 500;
+        var tier = Math.min(5, Math.floor(safeXp / 100) + 1);
+        var pct = Math.min(100, Math.round((safeXp / maxXp) * 100));
+        return { xp: safeXp, tier: tier, pct: pct };
+      }
+
+      function getStatLabel(key) {
+        for (var i = 0; i < STATS.length; i++) {
+          if (STATS[i].key === key) return STATS[i].label;
+        }
+        return key;
+      }
+
+      function getPillarObj(key) {
+        for (var i = 0; i < PILLARS.length; i++) {
+          if (PILLARS[i].key === key) return PILLARS[i];
+        }
+        return PILLARS[0];
+      }
+
+      function getAllCodexDrills() {
+        return BUILTIN_CODEX.concat(state.customDrills || []);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================================================
+      // XP TOGGLE LOGIC (DAILY + WEEKLY)
+      // ==========================================================================
+      function applyTaskToggle(task) {
+        var primaryXp = task.xp;
+        var secondaryXp = task.secondary ? Math.round(task.xp * 0.4) : 0;
+
+        if (!task.done) {
+          task.done = true;
+          state.totalXp += primaryXp;
+          state.totalTasksEver += 1;
+          state.statXp[task.stat] = (state.statXp[task.stat] || 0) + primaryXp;
+          if (task.secondary && secondaryXp > 0) {
+            state.statXp[task.secondary] = (state.statXp[task.secondary] || 0) + secondaryXp;
+          }
+          showToast('+' + primaryXp + ' XP • ' + getStatLabel(task.stat));
+        } else {
+          task.done = false;
+          state.totalXp = Math.max(0, state.totalXp - primaryXp);
+          state.totalTasksEver = Math.max(0, state.totalTasksEver - 1);
+          state.statXp[task.stat] = Math.max(0, (state.statXp[task.stat] || 0) - primaryXp);
+          if (task.secondary && secondaryXp > 0) {
+            state.statXp[task.secondary] = Math.max(0, (state.statXp[task.secondary] || 0) - secondaryXp);
+          }
+          showToast('Unchecked (−' + primaryXp + ' XP)');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function toggleWeeklyTask(uid) {
+        var list = state.schedule[state.selectedDay] || [];
+        var task = list.find(function (t) { return t.uid === uid; });
+        if (task) applyTaskToggle(task);
+      }
+
+      function toggleDailyTask(uid) {
+        var task = (state.dailyTasks || []).find(function (t) { return t.uid === uid; });
+        if (task) applyTaskToggle(task);
+      }
+
+      function addDrillToDay(drill, day) {
+        if (!state.schedule[day]) state.schedule[day] = [];
+        state.schedule[day].push(makeTask(drill));
+        saveState();
+        renderAll();
+        showToast('Added "' + drill.title + '" to ' + day);
+      }
+
+      function addDrillToDaily(drill) {
+        state.dailyTasks.push(makeTask(drill));
+        saveState();
+        renderAll();
+        showToast('Added "' + drill.title + '" to Daily Protocol');
+      }
+
+      // ==========================================================================
+      // RENDERERS
+      // ==========================================================================
+      function renderHeader() {
+        var info = getLevelInfo(state.totalXp);
+        document.getElementById('hudWeek').textContent = 'WEEK ' + state.currentWeek;
+        document.getElementById('hudLevel').textContent = String(info.level);
+        document.getElementById('hudRankName').textContent = info.rankName.toUpperCase();
+        document.getElementById('hudXpText').textContent = state.totalXp + ' XP';
+        document.getElementById('hudXpBar').style.width = Math.max(4, info.pct) + '%';
+
+        var tabs = document.querySelectorAll('.nav-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === state.activeTab);
+        }
+
+        document.getElementById('tab-log').classList.toggle('hidden', state.activeTab !== 'log');
+        document.getElementById('tab-pentagon').classList.toggle('hidden', state.activeTab !== 'pentagon');
+        document.getElementById('tab-codex').classList.toggle('hidden', state.activeTab !== 'codex');
+
+        var banner = document.getElementById('rolloverBanner');
+        if (autoBannerMessage) {
+          document.getElementById('rolloverText').textContent = autoBannerMessage;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderDailySection() {
+        var doneCount = state.dailyTasks.filter(function (t) { return t.done; }).length;
+        document.getElementById('dailySummary').textContent =
+          doneCount + ' / ' + state.dailyTasks.length + ' completed today (' + TODAY_DATE + '). Add any Strategy, Conditioning, or Fight Drill.';
+
+        var grid = document.getElementById('dailyGrid');
+        if (state.dailyTasks.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">No Daily Protocol items yet. Click <strong>+ Add Daily</strong> to add habits you do every day.</div>';
+          return;
+        }
+
+        grid.innerHTML = state.dailyTasks.map(function (t) {
+          var p = getPillarObj(t.pillar);
+          return (
+            '<div class="task-card' + (t.done ? ' done' : '') + '">' +
+              '<button class="check-btn" data-toggle-daily="' + t.uid + '" type="button" aria-label="Complete daily">' + (t.done ? '✓' : '') + '</button>' +
+              '<div class="task-main" data-toggle-daily="' + t.uid + '">' +
+                '<div class="task-title">' + escapeHtml(t.title) + '</div>' +
+                (t.desc ? '<div class="task-notes">' + escapeHtml(t.desc) + '</div>' : '') +
+                '<div class="tag-row">' +
+                  '<span class="tag ' + p.tagClass + '">' + p.label + '</span>' +
+                  '<span class="tag tag-xp">+' + t.xp + ' XP</span>' +
+                '</div>' +
+              '</div>' +
+              '<button class="btn-del" data-remove-daily="' + t.uid + '" type="button" title="Remove daily">×</button>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderLogTab() {
+        renderDailySection();
+
+        document.getElementById('dayStrip').innerHTML = DAYS.map(function (d) {
+          var items = state.schedule[d] || [];
+          var doneCount = items.filter(function (t) { return t.done; }).length;
+          var isToday = d === TODAY_KEY;
+          var dots = PILLARS.map(function (p) {
+            var anyDone = items.some(function (t) { return t.pillar === p.key && t.done; });
+            return '<span class="dot" style="' + (anyDone ? 'background:' + p.color : '') + '"></span>';
+          }).join('');
+
+          return (
+            '<button class="day-btn' + (state.selectedDay === d ? ' active' : '') + '" data-day="' + d + '" type="button">' +
+              '<div class="day-btn-top">' +
+                '<span class="day-name">' + d + '</span>' +
+                (isToday ? '<span class="today-badge">TODAY</span>' : '') +
+              '</div>' +
+              '<div class="day-count">' + doneCount + '/' + items.length + ' done</div>' +
+              '<div class="day-dots">' + dots + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        document.getElementById('logDayHeading').innerHTML =
+          'WEEK ' + state.currentWeek + ' • ' + DAY_FULL[state.selectedDay] +
+          (state.selectedDay === TODAY_KEY ? ' <span class="today-badge" style="vertical-align:middle; margin-left:0.35rem;">TODAY</span>' : '');
+
+        var dayItems = state.schedule[state.selectedDay] || [];
+        document.getElementById('pillarsGrid').innerHTML = PILLARS.map(function (p) {
+          var pItems = dayItems.filter(function (t) { return t.pillar === p.key; });
+          var pDone = pItems.filter(function (t) { return t.done; }).length;
+
+          var cards = pItems.length === 0
+            ? '<div class="empty-state">No drills scheduled. Add one from the <strong>Drill Codex</strong>.</div>'
+            : pItems.map(function (t) {
+                var sec = t.secondary ? ' + ' + getStatLabel(t.secondary) : '';
+                return (
+                  '<div class="task-card' + (t.done ? ' done' : '') + '">' +
+                    '<button class="check-btn" data-toggle-weekly="' + t.uid + '" type="button" aria-label="Complete drill">' + (t.done ? '✓' : '') + '</button>' +
+                    '<div class="task-main" data-toggle-weekly="' + t.uid + '">' +
+                      '<div class="task-title">' + escapeHtml(t.title) + '</div>' +
+                      (t.desc ? '<div class="task-notes">' + escapeHtml(t.desc) + '</div>' : '') +
+                      '<div class="tag-row">' +
+                        '<span class="tag ' + p.tagClass + '">' + escapeHtml(getStatLabel(t.stat) + sec) + '</span>' +
+                        '<span class="tag tag-xp">+' + t.xp + ' XP</span>' +
+                      '</div>' +
+                    '</div>' +
+                    '<button class="btn-del" data-remove-weekly="' + t.uid + '" type="button" title="Remove drill">×</button>' +
+                  '</div>'
+                );
+              }).join('');
+
+          return (
+            '<div class="pillar-col">' +
+              '<div class="pillar-head">' +
+                '<div class="pillar-head-left">' +
+                  '<div class="pillar-bar" style="background:' + p.color + ';"></div>' +
+                  '<div>' +
+                    '<div class="pillar-title" style="color:' + p.color + ';">' + p.label + '</div>' +
+                    '<div class="pillar-meta">' + pDone + ' / ' + pItems.length + ' completed</div>' +
+                  '</div>' +
+                '</div>' +
+                '<button class="btn btn-sm" data-quick-codex="' + p.key + '" type="button">+ Add</button>' +
+              '</div>' +
+              '<div class="pillar-brief"><strong>Helps With:</strong>' + escapeHtml(p.helpsWith) + '</div>' +
+              '<div class="pillar-body">' + cards + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function buildPentagonSvg() {
+        var size = 340;
+        var cx = size / 2;
+        var cy = size / 2 + 8;
+        var maxR = 104;
+
+        var rings = [0.2, 0.4, 0.6, 0.8, 1.0].map(function (lvl) {
+          var pts = STATS.map(function (_, i) {
+            var ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+            return (cx + maxR * lvl * Math.cos(ang)).toFixed(1) + ',' + (cy + maxR * lvl * Math.sin(ang)).toFixed(1);
+          }).join(' ');
+          return '<polygon points="' + pts + '" fill="none" stroke="#262f3f" stroke-width="1.2" />';
+        }).join('');
+
+        var spokes = STATS.map(function (_, i) {
+          var ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+          return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + maxR * Math.cos(ang)).toFixed(1) + '" y2="' + (cy + maxR * Math.sin(ang)).toFixed(1) + '" stroke="#262f3f" stroke-width="1.2" />';
+        }).join('');
+
+        var poly = STATS.map(function (s, i) {
+          var info = getStatTierInfo(state.statXp[s.key] || 0);
+          var score = Math.max(10, info.pct);
+          var ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+          var r = (score / 100) * maxR;
+          return (cx + r * Math.cos(ang)).toFixed(1) + ',' + (cy + r * Math.sin(ang)).toFixed(1);
+        }).join(' ');
+
+        var dots = STATS.map(function (s, i) {
+          var info = getStatTierInfo(state.statXp[s.key] || 0);
+          var score = Math.max(10, info.pct);
+          var ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+          var r = (score / 100) * maxR;
+          return '<circle cx="' + (cx + r * Math.cos(ang)).toFixed(1) + '" cy="' + (cy + r * Math.sin(ang)).toFixed(1) + '" r="5" fill="' + s.color + '" stroke="#0b0d10" stroke-width="2" />';
+        }).join('');
+
+        var labels = STATS.map(function (s, i) {
+          var info = getStatTierInfo(state.statXp[s.key] || 0);
+          var ang = (Math.PI * 2 / 5) * i - Math.PI / 2;
+          var lr = maxR + 36;
+          var lx = (cx + lr * Math.cos(ang)).toFixed(1);
+          var ly = (cy + lr * Math.sin(ang)).toFixed(1);
+          return (
+            '<text x="' + lx + '" y="' + (Number(ly) - 4).toFixed(1) + '" text-anchor="middle" fill="' + s.color + '" font-size="9.5" font-weight="900" letter-spacing="0.08em">' + s.label.toUpperCase() + '</text>' +
+            '<text x="' + lx + '" y="' + (Number(ly) + 10).toFixed(1) + '" text-anchor="middle" fill="#ece7dc" font-size="11" font-weight="800">' + info.xp + ' XP (T' + info.tier + ')</text>'
+          );
+        }).join('');
+
+        return (
+          '<svg viewBox="0 0 ' + size + ' ' + size + '" style="width:100%; max-width:' + size + 'px; height:auto;">' +
+            '<defs>' +
+              '<linearGradient id="askGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+                '<stop offset="0%" stop-color="#e11d48" stop-opacity="0.45" />' +
+                '<stop offset="100%" stop-color="#d4af37" stop-opacity="0.45" />' +
+              '</linearGradient>' +
+            '</defs>' +
+            rings + spokes +
+            '<polygon points="' + poly + '" fill="url(#askGrad)" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round" />' +
+            dots + labels +
+          '</svg>'
+        );
+      }
+
+      function renderPentagonTab() {
+        var info = getLevelInfo(state.totalXp);
+        document.getElementById('profileKpis').innerHTML =
+          '<div class="kpi-card"><div class="kpi-val" style="color:var(--gold-bright);">' + info.rankName + '</div><div class="kpi-label">Warrior Rank</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">LEVEL ' + info.level + '</div><div class="kpi-label">Global Level (' + info.levelXp + '/150)</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + state.totalXp + ' XP</div><div class="kpi-label">Lifetime XP</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val" style="color:var(--emerald);">' + state.totalTasksEver + '</div><div class="kpi-label">Drills Completed</div></div>';
+
+        document.getElementById('pentagonRadar').innerHTML = buildPentagonSvg();
+
+        var roman = ['I', 'II', 'III', 'IV', 'V'];
+        document.getElementById('tierList').innerHTML = STATS.map(function (s) {
+          var tInfo = getStatTierInfo(state.statXp[s.key] || 0);
+          var nodes = roman.map(function (r, idx) {
+            var req = idx * 100;
+            var unlocked = tInfo.xp >= req;
+            return '<div class="tier-node' + (unlocked ? ' unlocked' : '') + '" style="' + (unlocked ? 'background:' + s.color + ';' : '') + '">T' + r + '<br/>' + req + '+</div>';
+          }).join('');
+
+          return (
+            '<div class="tier-card">' +
+              '<div class="tier-head">' +
+                '<span style="color:' + s.color + ';">' + s.label.toUpperCase() + '</span>' +
+                '<span style="color:var(--text-muted);">Tier ' + roman[tInfo.tier - 1] + ' • ' + tInfo.xp + ' / 500 XP</span>' +
+              '</div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, tInfo.pct) + '%; background:' + s.color + ';"></div></div>' +
+              '<div class="tier-nodes">' + nodes + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('rankLadder').innerHTML = RANKS.map(function (r) {
+          var reached = info.level >= r.minLevel;
+          var current = info.rankName === r.name;
+          return (
+            '<div class="rank-step' + (reached ? ' reached' : '') + (current ? ' current' : '') + '">' +
+              '<div style="font-size:0.78rem; font-weight:900; text-transform:uppercase; color:' + (reached ? 'var(--gold-bright)' : 'var(--text-dim)') + ';">' + r.name + '</div>' +
+              '<div style="font-size:0.65rem; color:var(--text-muted); font-weight:700; margin-top:2px;">LVL ' + r.minLevel + '+</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var wrap = document.getElementById('historyCardsWrap');
+        if (state.weekHistory.length === 0) {
+          wrap.innerHTML = '<div class="empty-state">No archived weeks yet. Every <strong>Sunday at 6:30 AM</strong>, your completed week will be automatically archived here.</div>';
+          return;
+        }
+
+        wrap.innerHTML = '<div class="history-cards">' + state.weekHistory.slice().reverse().map(function (w) {
+          return (
+            '<div class="history-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+                '<strong style="font-size:0.86rem; letter-spacing:0.08em;">WEEK ' + w.week + '</strong>' +
+                '<span class="tag tag-xp">+' + w.xpEarned + ' XP</span>' +
+              '</div>' +
+              '<div style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.35rem;">' + escapeHtml(w.startDate) + ' → ' + escapeHtml(w.endDate) + '</div>' +
+              '<div style="font-size:0.8rem; font-weight:700; color:var(--emerald);">' + w.tasksDone + ' drills completed</div>' +
+            '</div>'
+          );
+        }).join('') + '</div>';
+      }
+
+      function renderCodexBriefs() {
+        document.getElementById('codexBriefGrid').innerHTML = PILLARS.map(function (p) {
+          return (
+            '<div class="codex-brief-card" style="border-left-color:' + p.color + ';">' +
+              '<div class="codex-brief-title" style="color:' + p.color + ';">' + p.label + ' — What It Helps With</div>' +
+              '<div class="codex-brief-text">' + escapeHtml(p.helpsWith) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderCodexTab() {
+        renderCodexBriefs();
+
+        var q = document.getElementById('codexSearch').value.trim().toLowerCase();
+        var list = getAllCodexDrills().filter(function (d) {
+          if (codexFilter !== 'all' && d.pillar !== codexFilter) return false;
+          if (q && (d.title + ' ' + d.desc + ' ' + d.stat + ' ' + d.pillar).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        document.getElementById('codexCount').textContent = 'Showing ' + list.length + ' of ' + getAllCodexDrills().length + ' drills';
+
+        document.getElementById('codexGrid').innerHTML = list.map(function (d) {
+          var p = getPillarObj(d.pillar);
+          var dayOpts = DAYS.map(function (dy) {
+            return '<option value="' + dy + '"' + (dy === state.selectedDay ? ' selected' : '') + '>' + dy + (dy === TODAY_KEY ? ' (Today)' : '') + '</option>';
+          }).join('');
+
+          return (
+            '<div class="codex-card" style="border-top-color:' + p.color + ';">' +
+              '<div>' +
+                '<div class="task-title">' + escapeHtml(d.title) + '</div>' +
+                '<div class="tag-row">' +
+                  '<span class="tag ' + p.tagClass + '">' + p.label + '</span>' +
+                  '<span class="tag">' + escapeHtml(getStatLabel(d.stat)) + '</span>' +
+                  '<span class="tag tag-xp">+' + d.xp + ' XP</span>' +
+                '</div>' +
+                (d.desc ? '<div class="task-notes" style="margin-top:0.42rem;">' + escapeHtml(d.desc) + '</div>' : '') +
+              '</div>' +
+              '<div class="codex-foot">' +
+                '<select class="select" id="cd-day-' + d.id + '" style="width:auto; padding:0.3rem 0.45rem; font-size:0.7rem;">' + dayOpts + '</select>' +
+                '<button class="btn btn-gold btn-sm" data-codex-day="' + d.id + '" type="button">+ Add to Day</button>' +
+                '<button class="btn btn-fjord btn-sm" data-codex-daily="' + d.id + '" type="button">+ Daily</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderDailyModalList() {
+        var q = document.getElementById('dailyModalSearch').value.trim().toLowerCase();
+        var list = getAllCodexDrills().filter(function (d) {
+          if (dailyModalFilter !== 'all' && d.pillar !== dailyModalFilter) return false;
+          if (q && (d.title + ' ' + d.desc + ' ' + d.stat).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        document.getElementById('dailyModalList').innerHTML = list.length === 0
+          ? '<div class="empty-state">No matching drills found.</div>'
+          : list.map(function (d) {
+              var p = getPillarObj(d.pillar);
+              return (
+                '<div class="modal-item">' +
+                  '<div>' +
+                    '<div class="task-title" style="font-size:0.82rem;">' + escapeHtml(d.title) + '</div>' +
+                    '<div class="tag-row">' +
+                      '<span class="tag ' + p.tagClass + '">' + p.label + '</span>' +
+                      '<span class="tag tag-xp">+' + d.xp + ' XP</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<button class="btn btn-gold btn-sm" data-modal-add-daily="' + d.id + '" type="button">+ Daily</button>' +
+                '</div>'
+              );
+            }).join('');
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderLogTab();
+        renderPentagonTab();
+        renderCodexTab();
+      }
+
+      // ==========================================================================
+      // EVENT LISTENERS
+      // ==========================================================================
+      var navTabs = document.querySelectorAll('.nav-tab');
+      for (var i = 0; i < navTabs.length; i++) {
+        navTabs[i].addEventListener('click', function () {
+          state.activeTab = this.getAttribute('data-tab');
+          saveState();
+          renderHeader();
+        });
+      }
+
+      document.getElementById('btnDismissBanner').addEventListener('click', function () {
+        autoBannerMessage = '';
+        renderHeader();
+      });
+
+      document.getElementById('btnJumpCodex').addEventListener('click', function () {
+        state.activeTab = 'codex';
+        saveState();
+        renderHeader();
+      });
+
+      document.getElementById('btnUncheckDay').addEventListener('click', function () {
+        var list = state.schedule[state.selectedDay] || [];
+        var any = false;
+        list.forEach(function (t) {
+          if (t.done) {
+            applyTaskToggle(t);
+            any = true;
+          }
+        });
+        if (!any) showToast('No checked drills on ' + state.selectedDay);
+      });
+
+      // Delegated clicks
+      document.addEventListener('click', function (e) {
+        var dayBtn = e.target.closest('[data-day]');
+        if (dayBtn) {
+          state.selectedDay = dayBtn.getAttribute('data-day');
+          saveState();
+          renderLogTab();
+          return;
+        }
+
+        var tDaily = e.target.closest('[data-toggle-daily]');
+        if (tDaily) {
+          toggleDailyTask(tDaily.getAttribute('data-toggle-daily'));
+          return;
+        }
+
+        var rDaily = e.target.closest('[data-remove-daily]');
+        if (rDaily) {
+          var uid = rDaily.getAttribute('data-remove-daily');
+          state.dailyTasks = state.dailyTasks.filter(function (t) { return t.uid !== uid; });
+          saveState();
+          renderLogTab();
+          showToast('Removed from Daily Protocol');
+          return;
+        }
+
+        var tWeekly = e.target.closest('[data-toggle-weekly]');
+        if (tWeekly) {
+          toggleWeeklyTask(tWeekly.getAttribute('data-toggle-weekly'));
+          return;
+        }
+
+        var rWeekly = e.target.closest('[data-remove-weekly]');
+        if (rWeekly) {
+          var wUid = rWeekly.getAttribute('data-remove-weekly');
+          state.schedule[state.selectedDay] = (state.schedule[state.selectedDay] || []).filter(function (t) { return t.uid !== wUid; });
+          saveState();
+          renderLogTab();
+          showToast('Removed from ' + state.selectedDay);
+          return;
+        }
+
+        var qCodex = e.target.closest('[data-quick-codex]');
+        if (qCodex) {
+          codexFilter = qCodex.getAttribute('data-quick-codex');
+          document.querySelectorAll('#codexFilterPills .filter-pill').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-filter') === codexFilter);
+          });
+          state.activeTab = 'codex';
+          saveState();
+          renderAll();
+          return;
+        }
+
+        var cDay = e.target.closest('[data-codex-day]');
+        if (cDay) {
+          var id = cDay.getAttribute('data-codex-day');
+          var drill = getAllCodexDrills().find(function (d) { return d.id === id; });
+          var sel = document.getElementById('cd-day-' + id);
+          if (drill) addDrillToDay(drill, sel ? sel.value : state.selectedDay);
+          return;
+        }
+
+        var cDaily = e.target.closest('[data-codex-daily]');
+        if (cDaily) {
+          var dId = cDaily.getAttribute('data-codex-daily');
+          var dDrill = getAllCodexDrills().find(function (d) { return d.id === dId; });
+          if (dDrill) addDrillToDaily(dDrill);
+          return;
+        }
+
+        var mDaily = e.target.closest('[data-modal-add-daily]');
+        if (mDaily) {
+          var mdId = mDaily.getAttribute('data-modal-add-daily');
+          var mdDrill = getAllCodexDrills().find(function (d) { return d.id === mdId; });
+          if (mdDrill) addDrillToDaily(mdDrill);
+        }
+      });
+
+      // Codex Search & Filter Pills
+      document.getElementById('codexSearch').addEventListener('input', renderCodexTab);
+      document.querySelectorAll('#codexFilterPills .filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          codexFilter = this.getAttribute('data-filter');
+          document.querySelectorAll('#codexFilterPills .filter-pill').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderCodexTab();
+        });
+      });
+
+      // Daily Modal
+      var dailyModal = document.getElementById('dailyModal');
+      document.getElementById('btnAddDailyModal').addEventListener('click', function () {
+        document.getElementById('dailyModalSearch').value = '';
+        renderDailyModalList();
+        dailyModal.classList.add('open');
+      });
+      document.getElementById('btnCloseDailyModal').addEventListener('click', function () {
+        dailyModal.classList.remove('open');
+      });
+      document.getElementById('dailyModalSearch').addEventListener('input', renderDailyModalList);
+      document.querySelectorAll('#dailyModalFilters .filter-pill').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          dailyModalFilter = this.getAttribute('data-dfilter');
+          document.querySelectorAll('#dailyModalFilters .filter-pill').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderDailyModalList();
+        });
+      });
+
+      // Custom Task Form
+      document.getElementById('customTaskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var title = document.getElementById('ctTitle').value.trim();
+        if (!title) return;
+        var drill = {
+          id: 'cu-' + Date.now().toString(36),
+          title: title,
+          pillar: document.getElementById('ctPillar').value,
+          stat: document.getElementById('ctStat').value,
+          secondary: null,
+          xp: Math.max(5, Math.min(150, parseInt(document.getElementById('ctXp').value, 10) || 25)),
+          desc: document.getElementById('ctDesc').value.trim()
+        };
+        state.customDrills.push(drill);
+        var dest = document.getElementById('ctDest').value;
+        if (dest === 'DAILY') {
+          addDrillToDaily(drill);
+        } else if (dest === 'TODAY') {
+          addDrillToDay(drill, TODAY_KEY);
+        } else {
+          addDrillToDay(drill, dest);
+        }
+        e.target.reset();
+        document.getElementById('ctXp').value = '30';
+      });
+
+      // Initial render & persist any automatic Sunday 6:30 AM / daily rollover
+      saveState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
